@@ -14,20 +14,23 @@ public class Polynomial {
     //Method allows user to add a new coefficient at the next index
     public void AddToPolynomial(int Index, double Coefficient) {
 
-        this.polynomial.add(Coefficient);
+        while (this.polynomial.size() <= Index) {
+            this.polynomial.add(0.0);
+        }
+        this.polynomial.set(Index,Coefficient);
 
     }
 
     //Method allows user to set the value of a coefficient at the specified index
-    public void setCoefficient(int Index, Double Coefficient) {
+    public void setCoefficient(int Index, double Coefficient) {
 
-        this.polynomial.set(Index,Coefficient);
+        AddToPolynomial(Index, Coefficient);
     }
 
     //Method returns coefficient at the given index
     public double getCoefficient(int Index) {
 
-        return this.polynomial.get(Index);
+        return Index < this.polynomial.size() ? this.polynomial.get(Index) : 0;
     }
 
     //Method evaluates the polynomial for the given value of x
@@ -35,7 +38,7 @@ public class Polynomial {
 
         double Value = 0.00;
 
-        for (int i = 0; i < polynomial.size(); i++){
+        for (int i =0; i < polynomial.size(); i++){
 
             Value += (polynomial.get(i) * pow(xValue, i));
         }
@@ -63,15 +66,16 @@ public class Polynomial {
 
     //Method will multiply the provided polynomial with the provided scalar and return the scaled polynomial.
     private Polynomial multiplyByScalar(double Scalar, Polynomial otherPoly){
+        Polynomial resultPoly = new Polynomial();
 
-        for(int i = 0; i < polynomial.size(); i++){
+        for(int i = 0; i < otherPoly.polynomial.size(); i++){
 
             double newCoefficient = otherPoly.getCoefficient(i)*Scalar;
-            otherPoly.setCoefficient(i,(newCoefficient));
+            resultPoly.AddToPolynomial(i,(newCoefficient));
         }
-        return otherPoly;
+        return resultPoly;
     }
-
+    //method returns a derivative of the given polynomial
     public Polynomial getDerivative(Polynomial poly)
     {
         Polynomial derivative = new Polynomial();
@@ -83,6 +87,7 @@ public class Polynomial {
          return derivative;
 
     }
+    //override the toString() method to display the polynomial
     @Override
     public String toString(){
 
@@ -92,9 +97,9 @@ public class Polynomial {
             double c = polynomial.get(i);
             if (c == 0) continue;
 
-            // sign
+
             if (sb.length() > 0) {
-                sb.append(c > 0 ? "+" : "-");
+                sb.append(c > 0 ? " + " : " - ");
             } else if (c < 0) {
                 sb.append("-");
             }
@@ -104,7 +109,7 @@ public class Polynomial {
                 sb.append(abs);
             }
 
-            // variable and power: hide x^0, and show x^1 as just x
+
             if (i >= 1) sb.append("x");
             if (i > 1)  sb.append("^").append(i);
         }
